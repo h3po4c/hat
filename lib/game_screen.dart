@@ -5,16 +5,13 @@ import 'defines.dart';
 import 'count_score_screen.dart';
 
 class GameScreen extends StatefulWidget {
-
-  const GameScreen({
-    super.key
-  });
+  const GameScreen({super.key});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> {
+class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateMixin {
   int currentIndex = 0;
   late final ValueNotifier<int> _timerNotifier;
   late final ValueNotifier<bool> _isRunning;
@@ -24,6 +21,8 @@ class _GameScreenState extends State<GameScreen> {
   Map<String, bool> playedWords = {};
   late int currentScore;
   late String currentWord;
+
+  late AnimationController _fadeController;
 
   @override
   void initState() {
@@ -46,6 +45,13 @@ class _GameScreenState extends State<GameScreen> {
     currentIndex = 0;
     currentWord = currentWords.isNotEmpty ? currentWords[currentIndex] : '';
     playedWords[currentWord] = false;
+
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    _fadeController.forward();
+
     startTimer();
   }
 
@@ -53,17 +59,22 @@ class _GameScreenState extends State<GameScreen> {
     _isRunning.value = true;
     _isFinished.value = false;
     _timerNotifier.value = timerSeconds;
+
     while (_timerNotifier.value > 0 && _isRunning.value) {
       await Future.delayed(const Duration(seconds: 1));
       if (!_isRunning.value) break;
       _timerNotifier.value--;
     }
+
     if (_timerNotifier.value == 0) {
       _isFinished.value = true;
+      if (mounted) {
         Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => CountScoreScreen(playedWords: playedWords)),
-      );
+          context,
+          MaterialPageRoute(
+              builder: (context) => CountScoreScreen(playedWords: playedWords)),
+        );
+      }
     }
   }
 
@@ -77,13 +88,17 @@ class _GameScreenState extends State<GameScreen> {
         currentIndex++;
         currentWord = currentWords[currentIndex];
         playedWords[currentWord] = false;
+        _fadeController.forward(from: 0);
       });
     } else {
       _isRunning.value = false;
-      Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => CountScoreScreen(playedWords: playedWords)),
-    );
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+              builder: (context) => CountScoreScreen(playedWords: playedWords)),
+        );
+      }
     }
   }
 
@@ -93,46 +108,113 @@ class _GameScreenState extends State<GameScreen> {
     _timerNotifier.dispose();
     _isRunning.dispose();
     _isFinished.dispose();
+    _fadeController.dispose();
     super.dispose();
+  }
+
+  Color _timerColor(int secondsLeft) {
+    if (secondsLeft > timerSeconds * 0.6) return Colors.green.shade700;
+    if (secondsLeft > timerSeconds * 0.3) return Colors.orange.shade700;
+    return Colors.red.shade700;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('РАБОТАЕМ БРАТЬЯ!'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              currentWord,
-              style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            ValueListenableBuilder<int>(
-              valueListenable: _timerNotifier,
-              builder: (context, value, child) {
-                return Text(
-                  'Осталось времени: $value сек',
-                  style: const TextStyle(fontSize: 24, color: Colors.red),
-                );
-              },
-            ),
-            const SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: _isFinished.value ? null : () => nextWord(guessed: true),
-              child: const Text('Угадано'),
-            ),
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: _isFinished.value ? null : () => nextWord(),
-              child: const Text('Пропустить'),
-            ),
-          ],
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFF0F4FF), Color(0xFFD9E2FF)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FadeTransition(
+                opacity: _fadeController,
+                child: Text(
+                  currentWord,
+                  style: TextStyle(
+                    fontSize: 48,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.blueGrey.shade900,
+                    shadows: const [
+                      Shadow(
+                        color: Colors.black26,
+                        blurRadius: 6,
+                        offset: Offset(2, 2),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: 60),
+              ValueListenableBuilder<int>(
+                valueListenable: _timerNotifier,
+                builder: (context, value, child) {
+                  return Text(
+                    '$value',
+                    style: TextStyle(
+                      fontSize: 36,
+                      fontWeight: FontWeight.bold,
+                      color: _timerColor(value),
+                      shadows: const [
+                        Shadow(
+                          color: Colors.black26,
+                          blurRadius: 3,
+                          offset: Offset(1, 1),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 50),
+              ValueListenableBuilder<bool>(
+                valueListenable: _isFinished,
+                builder: (context, isFinished, child) {
+                  return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 70),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(40),
+                      ),
+                      backgroundColor: isFinished ? Colors.grey.shade400 : Colors.indigo.shade600,
+                      elevation: 8,
+                      shadowColor: Colors.black38,
+                    ),
+                    onPressed: isFinished ? null : () => nextWord(guessed: true),
+                    child: const Text(
+                      'Угадано',
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: Colors.white),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+              ValueListenableBuilder<bool>(
+                valueListenable: _isFinished,
+                builder: (context, isFinished, child) {
+                  return TextButton(
+                    onPressed: isFinished ? null : () => nextWord(),
+                    child: Text(
+                      'Пропустить',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: isFinished ? Colors.grey.shade400 : Colors.indigo.shade700,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

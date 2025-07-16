@@ -75,21 +75,38 @@ class StatisticsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.deepPurple,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 32),
+                textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                elevation: 6,
+                shadowColor: Colors.deepPurpleAccent,
+              ),
+              icon: Icon(
+                gameProvider.settings!.round == 4 ? Icons.home : Icons.refresh,
+                size: 28,
+              ),
+              label: Text(buttonString(gameProvider)),
               onPressed: () {
                 if (gameProvider.settings!.round == 4) {
                   gameProvider.clearAll();
                   Navigator.popUntil(context, (route) => route.isFirst);
                 } else {
                   Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const GameStartScreen()),
-                );
+                    context,
+                    MaterialPageRoute(builder: (context) => const GameStartScreen()),
+                  );
                 }
               },
-              child: Text(buttonString(gameProvider)),
-            )
+            ),
+            const SizedBox(height: 40),
           ],
+          
         ),
       ),
     );

@@ -21,7 +21,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   void dispose() {
-    _controllerNumPlayers.dispose(); // обязательно чистим контроллер
+    _controllerNumPlayers.dispose();
     _controllerNumWords.dispose();
     _controllerNumTeams.dispose();
     _controllerTimer1.dispose();
@@ -30,102 +30,118 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
+  InputDecoration _inputDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      filled: true,
+      fillColor: Colors.grey[100],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Игра'),
+        title: const Text('Настройки игры'),
+        centerTitle: true,
+        elevation: 0,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const Text(
+              'Основные настройки',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
             TextField(
               controller: _controllerNumPlayers,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Количество игроков',
-              ),
+              decoration: _inputDecoration('Количество игроков', Icons.person),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 12),
             TextField(
               controller: _controllerNumWords,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Количество слов у одного игрока',
-              ),
+              decoration: _inputDecoration('Слов на одного игрока', Icons.edit),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 12),
             TextField(
               controller: _controllerNumTeams,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Количество команд',
-              ),
+              decoration: _inputDecoration('Количество команд', Icons.group),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 24),
+            const Text(
+              'Время раундов (секунды)',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
             TextField(
               controller: _controllerTimer1,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Время на 1 раунд',
-              ),
+              decoration: _inputDecoration('Время 1-го раунда', Icons.timer),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 12),
             TextField(
               controller: _controllerTimer2,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Время на 2 раунд',
-              ),
+              decoration: _inputDecoration('Время 2-го раунда', Icons.timer),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 12),
             TextField(
               controller: _controllerTimer3,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: 'Время на 3 раунд',
-              ),
+              decoration: _inputDecoration('Время 3-го раунда', Icons.timer),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 15),
-            ElevatedButton(
-              onPressed: () {
-                if (_controllerNumPlayers.text.isEmpty ||
-                  _controllerNumTeams.text.isEmpty ||
-                  _controllerNumWords.text.isEmpty ||
-                  _controllerTimer1.text.isEmpty ||
-                  _controllerTimer2.text.isEmpty ||
-                  _controllerTimer3.text.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Пожалуйста, заполните все поля!'),
-                    backgroundColor: Colors.red,
+            const SizedBox(height: 30),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
                   ),
-                );
-                return;
-                }
-                final settings = GameSettings(
-                  numberOfPlayers: int.parse(_controllerNumPlayers.text),
-                  numberOfTeams: int.parse(_controllerNumTeams.text),
-                  numberOfWordsPerPlayer: int.parse(_controllerNumWords.text),
-                  timer1round: int.parse(_controllerTimer1.text),
-                  timer2round: int.parse(_controllerTimer2.text),
-                  timer3round: int.parse(_controllerTimer3.text)
-                );
-                Provider.of<GameProvider>(context, listen: false).setSettings(settings);
-                Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const CreateTeamsScreen()),
-            );
-              },
-              child: const Text('Принять'),
+                ),
+                onPressed: () {
+                  if (_controllerNumPlayers.text.isEmpty ||
+                      _controllerNumTeams.text.isEmpty ||
+                      _controllerNumWords.text.isEmpty ||
+                      _controllerTimer1.text.isEmpty ||
+                      _controllerTimer2.text.isEmpty ||
+                      _controllerTimer3.text.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Пожалуйста, заполните все поля!'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
+                  final settings = GameSettings(
+                    numberOfPlayers: int.parse(_controllerNumPlayers.text),
+                    numberOfTeams: int.parse(_controllerNumTeams.text),
+                    numberOfWordsPerPlayer: int.parse(_controllerNumWords.text),
+                    timer1round: int.parse(_controllerTimer1.text),
+                    timer2round: int.parse(_controllerTimer2.text),
+                    timer3round: int.parse(_controllerTimer3.text),
+                  );
+                  Provider.of<GameProvider>(context, listen: false).setSettings(settings);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const CreateTeamsScreen()),
+                  );
+                },
+                child: const Text(
+                  'Принять',
+                  style: TextStyle(fontSize: 18),
+                ),
+              ),
             ),
           ],
         ),

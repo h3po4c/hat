@@ -14,7 +14,7 @@ class InputWordsScreen extends StatefulWidget {
 
 class _InputWordsScreenState extends State<InputWordsScreen> {
   late List<TextEditingController> _wordControllers;
-  final TextEditingController _nameController = TextEditingController(text: 'Имя');
+  final TextEditingController _nameController = TextEditingController(text: '');
   late int wordsCount;
   int? _selectedTeam;
 
@@ -22,11 +22,10 @@ class _InputWordsScreenState extends State<InputWordsScreen> {
   void initState() {
     super.initState();
 
-    // Получаем настройки из провайдера
     final settings = Provider.of<GameProvider>(context, listen: false).settings!;
     wordsCount = settings.numberOfWordsPerPlayer;
 
-    _wordControllers = List.generate(wordsCount, (word) => TextEditingController(text: 'слово $word'));
+    _wordControllers = List.generate(wordsCount, (index) => TextEditingController());
   }
 
   @override
@@ -41,8 +40,18 @@ class _InputWordsScreenState extends State<InputWordsScreen> {
   void _submitWords() {
     final currPlayer = Provider.of<GameProvider>(context, listen: false).currentPlayer;
     final settings = Provider.of<GameProvider>(context, listen: false).settings!;
-    List<String> words = _wordControllers.map((c) => c.text).toList();
-    String playerName = _nameController.text;
+    List<String> words = _wordControllers.map((c) => c.text.trim()).where((w) => w.isNotEmpty).toList();
+    String playerName = _nameController.text.trim();
+
+    if (playerName.isEmpty || words.length < wordsCount || _selectedTeam == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Пожалуйста, заполните все поля!'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
 
     final player = PlayerData(
       id: currPlayer,
@@ -51,18 +60,16 @@ class _InputWordsScreenState extends State<InputWordsScreen> {
       attr: 0,
     );
 
-    if (_selectedTeam != null) {
-      Provider.of<GameProvider>(context, listen: false).teams[_selectedTeam!].addPlayer(player);
-    }
+    Provider.of<GameProvider>(context, listen: false).teams[_selectedTeam!].addPlayer(player);
 
     if (currPlayer < settings.numberOfPlayers - 1) {
       setState(() {
         Provider.of<GameProvider>(context, listen: false).currentPlayer++;
-        // очищаем текстовые поля
         for (var controller in _wordControllers) {
           controller.clear();
         }
         _nameController.clear();
+        _selectedTeam = null;
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => GiveToAnotherPlayerScreen()),
@@ -80,54 +87,87 @@ class _InputWordsScreenState extends State<InputWordsScreen> {
   Widget build(BuildContext context) {
     final settings = Provider.of<GameProvider>(context, listen: false).settings!;
     final teams = Provider.of<GameProvider>(context, listen: false).teams;
+
     return Scaffold(
-      appBar: AppBar(title: Text("Игрок ${Provider.of<GameProvider>(context, listen: false).currentPlayer + 1} — ввод слов")),
+      appBar: AppBar(
+        title: Text("Игрок ${Provider.of<GameProvider>(context, listen: false).currentPlayer + 1} — ввод слов"),
+        centerTitle: true,
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         child: ListView(
           children: [
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: "Имя игрока",
-                border: OutlineInputBorder(),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                filled: true,
+                fillColor: Colors.grey[100],
               ),
+              style: const TextStyle(fontSize: 18),
+              textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 30),
             ..._wordControllers.asMap().entries.map(
               (entry) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: TextField(
                   controller: entry.value,
                   decoration: InputDecoration(
                     labelText: "Слово ${entry.key + 1}",
-                    border: const OutlineInputBorder(),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    filled: true,
+                    fillColor: Colors.grey[100],
                   ),
+                  style: const TextStyle(fontSize: 18),
+                  textInputAction: entry.key == wordsCount - 1
+                      ? TextInputAction.done
+                      : TextInputAction.next,
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            DropdownButton<int>(
-              value: _selectedTeam,
-              hint: const Text("Выберите команду"),
-              isExpanded: true,
-              items: List.generate(settings.numberOfTeams, (index) {
-                return DropdownMenuItem(
-                  value: index,
-                  child: Text('Команда ${teams[index].teamName}'),
-                );
-              }),
-              onChanged: (value) {
-                setState(() {
-                  _selectedTeam = value;
-                });
-              },
+            const SizedBox(height: 30),
+            InputDecorator(
+              decoration: InputDecoration(
+                labelText: "Выберите команду",
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                filled: true,
+                fillColor: Colors.grey[100],
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<int>(
+                  value: _selectedTeam,
+                  isExpanded: true,
+                  hint: const Text("Команда не выбрана"),
+                  items: List.generate(settings.numberOfTeams, (index) {
+                    return DropdownMenuItem(
+                      value: index,
+                      child: Text('Команда ${teams[index].teamName}'),
+                    );
+                  }),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedTeam = value;
+                    });
+                  },
+                ),
+              ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 40),
             ElevatedButton(
               onPressed: _submitWords,
-              child: const Text('Сохранить'),
-            )
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                elevation: 6,
+                backgroundColor: Colors.blueAccent,
+              ),
+              child: const Text(
+                'Сохранить',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white),
+              ),
+            ),
           ],
         ),
       ),
