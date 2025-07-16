@@ -14,7 +14,7 @@ class InputWordsScreen extends StatefulWidget {
 
 class _InputWordsScreenState extends State<InputWordsScreen> {
   late List<TextEditingController> _wordControllers;
-  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController(text: 'Имя');
   late int wordsCount;
   int? _selectedTeam;
 
@@ -26,7 +26,7 @@ class _InputWordsScreenState extends State<InputWordsScreen> {
     final settings = Provider.of<GameProvider>(context, listen: false).settings!;
     wordsCount = settings.numberOfWordsPerPlayer;
 
-    _wordControllers = List.generate(wordsCount, (_) => TextEditingController());
+    _wordControllers = List.generate(wordsCount, (word) => TextEditingController(text: 'слово $word'));
   }
 
   @override

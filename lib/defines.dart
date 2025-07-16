@@ -19,6 +19,7 @@ class TeamData {
   final String teamName;
   Set<PlayerData> playersData = {};
   int score;
+  int currentLeadingPlayer = 0;
 
   TeamData({
     required this.teamId,
@@ -44,6 +45,16 @@ class TeamData {
   void addScore(int score) {
     this.score += score;
   }
+
+  List<String> getAllWords() {
+    List<String> outBuffer = [];
+    for (PlayerData person in playersData) {
+      for (String word in person.words) {
+        outBuffer.add(word);
+      }
+    }
+    return outBuffer;
+  }
 }
 
 class GameSettings {
@@ -51,7 +62,9 @@ class GameSettings {
   final int numberOfTeams;
   final int numberOfWordsPerPlayer;
   final int timer1round, timer2round, timer3round;
-  
+  Map<String, int> words = {};
+  int round = 1;
+  int currentLeadingTeam = 0;
 
   GameSettings({
     required this.numberOfPlayers,

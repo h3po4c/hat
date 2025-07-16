@@ -24,8 +24,9 @@ class _CreateTeamsScreenState extends State<CreateTeamsScreen> {
     final settings = Provider.of<GameProvider>(context, listen: false).settings!;
     teamsCount = settings.numberOfTeams;
 
-    _teamControllers = List.generate(teamsCount, (_) => TextEditingController());
+    _teamControllers = List.generate(teamsCount, (team) => TextEditingController(text: 'Команда $team'));
   }
+
   @override
   void dispose() {
     for (var controller in _teamControllers) {

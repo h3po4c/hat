@@ -25,6 +25,7 @@ class GameProvider extends ChangeNotifier {
   }
 
   void clearAll() {
+    currentPlayer = 0;
     players.clear();
     teams.clear();
     _settings = null;
