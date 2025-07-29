@@ -11,7 +11,8 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateMixin {
+class _GameScreenState extends State<GameScreen>
+    with SingleTickerProviderStateMixin {
   int currentIndex = 0;
   late final ValueNotifier<int> _timerNotifier;
   late final ValueNotifier<bool> _isRunning;
@@ -27,12 +28,15 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    GameSettings settings = Provider.of<GameProvider>(context, listen: false).settings!;
+    GameSettings settings = Provider.of<GameProvider>(
+      context,
+      listen: false,
+    ).settings!;
     int roundTimer = settings.round == 1
         ? settings.timer1round
         : settings.round == 2
-            ? settings.timer2round
-            : settings.timer3round;
+        ? settings.timer2round
+        : settings.timer3round;
     timerSeconds = roundTimer;
     _timerNotifier = ValueNotifier(timerSeconds);
     _isRunning = ValueNotifier(true);
@@ -72,7 +76,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-              builder: (context) => CountScoreScreen(playedWords: playedWords)),
+            builder: (context) => CountScoreScreen(playedWords: playedWords),
+          ),
         );
       }
     }
@@ -96,7 +101,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-              builder: (context) => CountScoreScreen(playedWords: playedWords)),
+            builder: (context) => CountScoreScreen(playedWords: playedWords),
+          ),
         );
       }
     }
@@ -120,100 +126,122 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFF0F4FF), Color(0xFFD9E2FF)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFF0F4FF), Color(0xFFD9E2FF)],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
           ),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FadeTransition(
-                opacity: _fadeController,
-                child: Text(
-                  currentWord,
-                  style: TextStyle(
-                    fontSize: 48,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.blueGrey.shade900,
-                    shadows: const [
-                      Shadow(
-                        color: Colors.black26,
-                        blurRadius: 6,
-                        offset: Offset(2, 2),
-                      ),
-                    ],
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              const SizedBox(height: 60),
-              ValueListenableBuilder<int>(
-                valueListenable: _timerNotifier,
-                builder: (context, value, child) {
-                  return Text(
-                    '$value',
-                    style: TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      color: _timerColor(value),
-                      shadows: const [
-                        Shadow(
-                          color: Colors.black26,
-                          blurRadius: 3,
-                          offset: Offset(1, 1),
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 48),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FadeTransition(
+                  opacity: _fadeController,
+                  child: SizedBox(
+                    height: 80,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        currentWord,
+                        style: TextStyle(
+                          fontSize: 48,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.blueGrey.shade900,
+                          shadows: const [
+                            Shadow(
+                              color: Colors.black26,
+                              blurRadius: 6,
+                              offset: Offset(2, 2),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 50),
-              ValueListenableBuilder<bool>(
-                valueListenable: _isFinished,
-                builder: (context, isFinished, child) {
-                  return ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 70),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(40),
+                        textAlign: TextAlign.center,
                       ),
-                      backgroundColor: isFinished ? Colors.grey.shade400 : Colors.indigo.shade600,
-                      elevation: 8,
-                      shadowColor: Colors.black38,
                     ),
-                    onPressed: isFinished ? null : () => nextWord(guessed: true),
-                    child: const Text(
-                      'Угадано',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: Colors.white),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 20),
-              ValueListenableBuilder<bool>(
-                valueListenable: _isFinished,
-                builder: (context, isFinished, child) {
-                  return TextButton(
-                    onPressed: isFinished ? null : () => nextWord(),
-                    child: Text(
-                      'Пропустить',
+                  ),
+                ),
+                const SizedBox(height: 60),
+                ValueListenableBuilder<int>(
+                  valueListenable: _timerNotifier,
+                  builder: (context, value, child) {
+                    return Text(
+                      '$value',
                       style: TextStyle(
-                        fontSize: 18,
-                        color: isFinished ? Colors.grey.shade400 : Colors.indigo.shade700,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 36,
+                        fontWeight: FontWeight.bold,
+                        color: _timerColor(value),
+                        shadows: const [
+                          Shadow(
+                            color: Colors.black26,
+                            blurRadius: 3,
+                            offset: Offset(1, 1),
+                          ),
+                        ],
                       ),
-                    ),
-                  );
-                },
-              ),
-            ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 50),
+                ValueListenableBuilder<bool>(
+                  valueListenable: _isFinished,
+                  builder: (context, isFinished, child) {
+                    return ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 25,
+                          horizontal: 90,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(40),
+                        ),
+                        backgroundColor: isFinished
+                            ? Colors.grey.shade400
+                            : Colors.deepPurpleAccent,
+                        elevation: 8,
+                        shadowColor: Colors.black38,
+                      ),
+                      onPressed: isFinished
+                          ? null
+                          : () => nextWord(guessed: true),
+                      child: const Text(
+                        'Угадано',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 40),
+                ValueListenableBuilder<bool>(
+                  valueListenable: _isFinished,
+                  builder: (context, isFinished, child) {
+                    return TextButton(
+                      onPressed: isFinished ? null : () => nextWord(),
+                      child: Text(
+                        'Пропустить',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: isFinished
+                              ? Colors.grey.shade400
+                              : Colors.indigo.shade700,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

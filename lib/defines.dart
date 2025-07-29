@@ -65,6 +65,7 @@ class GameSettings {
   Map<String, int> words = {};
   int round = 1;
   int currentLeadingTeam = 0;
+  bool startFlag = true;
 
   GameSettings({
     required this.numberOfPlayers,

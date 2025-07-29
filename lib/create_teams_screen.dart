@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:hat/give_to_another.dart';
 import 'package:hat/input_words_screen.dart';
 import 'game_provider.dart';
 import 'package:provider/provider.dart';
@@ -106,6 +105,7 @@ class _CreateTeamsScreenState extends State<CreateTeamsScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.deepPurpleAccent,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
@@ -115,7 +115,7 @@ class _CreateTeamsScreenState extends State<CreateTeamsScreen> {
                   onPressed: _submitTeams,
                   child: const Text(
                     'Сохранить',
-                    style: TextStyle(fontSize: 18),
+                    style: TextStyle(fontSize: 18, color: Colors.white),
                   ),
                 ),
               ),

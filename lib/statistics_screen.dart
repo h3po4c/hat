@@ -31,82 +31,85 @@ class StatisticsScreen extends StatelessWidget {
     // Сортируем по убыванию очков
     teams.sort((a, b) => b.score.compareTo(a.score));
 
-    return Scaffold(
-      appBar: AppBar(title: Text(titleString(gameProvider)),),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            const Text(
-              "🏆 Победитель",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            Card(
-              color: Colors.amber[100],
-              child: ListTile(
-                title: Text(
-                  teams.first.teamName,
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                ),
-                trailing: Text(
-                  "${teams.first.score} очков",
-                  style: const TextStyle(fontSize: 20),
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        appBar: AppBar(title: Text(titleString(gameProvider)),automaticallyImplyLeading: false),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              const Text(
+                "🏆 Победитель",
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              Card(
+                color: Colors.amber[100],
+                child: ListTile(
+                  title: Text(
+                    teams.first.teamName,
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  trailing: Text(
+                    "${teams.first.score} очков",
+                    style: const TextStyle(fontSize: 20),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              "🥈 Остальные команды",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: ListView.builder(
-                itemCount: teams.length - 1,
-                itemBuilder: (context, index) {
-                  final team = teams[index + 1];
-                  return Card(
-                    child: ListTile(
-                      title: Text(team.teamName),
-                      trailing: Text("${team.score} очков"),
-                    ),
-                  );
+              const SizedBox(height: 20),
+              const Text(
+                "🥈 Остальные команды",
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 10),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: teams.length - 1,
+                  itemBuilder: (context, index) {
+                    final team = teams[index + 1];
+                    return Card(
+                      child: ListTile(
+                        title: Text(team.teamName),
+                        trailing: Text("${team.score} очков"),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.deepPurpleAccent,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 32),
+                  textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  elevation: 6,
+                  shadowColor: Colors.deepPurpleAccent,
+                ),
+                icon: Icon(
+                  gameProvider.settings!.round == 4 ? Icons.home : Icons.refresh,
+                  size: 28,
+                ),
+                label: Text(buttonString(gameProvider)),
+                onPressed: () {
+                  if (gameProvider.settings!.round == 4) {
+                    gameProvider.clearAll();
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  } else {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const GameStartScreen()),
+                    );
+                  }
                 },
               ),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.deepPurple,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 32),
-                textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                elevation: 6,
-                shadowColor: Colors.deepPurpleAccent,
-              ),
-              icon: Icon(
-                gameProvider.settings!.round == 4 ? Icons.home : Icons.refresh,
-                size: 28,
-              ),
-              label: Text(buttonString(gameProvider)),
-              onPressed: () {
-                if (gameProvider.settings!.round == 4) {
-                  gameProvider.clearAll();
-                  Navigator.popUntil(context, (route) => route.isFirst);
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const GameStartScreen()),
-                  );
-                }
-              },
-            ),
-            const SizedBox(height: 40),
-          ],
-          
+              const SizedBox(height: 40),
+            ],
+            
+          ),
         ),
       ),
     );

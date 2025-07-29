@@ -43,6 +43,29 @@ class _InputWordsScreenState extends State<InputWordsScreen> {
     List<String> words = _wordControllers.map((c) => c.text.trim()).where((w) => w.isNotEmpty).toList();
     String playerName = _nameController.text.trim();
 
+    // Проверка длины и состава каждого слова
+    final wordRegExp = RegExp(r'^[a-zA-Zа-яА-ЯёЁ]+$');
+    for (final word in words) {
+      if (word.length < 2 || word.length > 30) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Слова должны быть от 2 до 30 символов. Ошибка в: "$word"'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+      if (!wordRegExp.hasMatch(word)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Слово должно содержать только буквы. Ошибка в: "$word"'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+    }
+
     if (playerName.isEmpty || words.length < wordsCount || _selectedTeam == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -161,7 +184,7 @@ class _InputWordsScreenState extends State<InputWordsScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 elevation: 6,
-                backgroundColor: Colors.blueAccent,
+                backgroundColor: Colors.deepPurpleAccent,
               ),
               child: const Text(
                 'Сохранить',
