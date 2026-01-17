@@ -178,6 +178,7 @@ class _GameScreenState extends State<GameScreen>
                   ),
                 ),
                 const SizedBox(height: 60),
+                // Time counter
                 ValueListenableBuilder<int>(
                   valueListenable: _timerNotifier,
                   builder: (context, value, child) {
@@ -199,6 +200,7 @@ class _GameScreenState extends State<GameScreen>
                   },
                 ),
                 const SizedBox(height: 50),
+                // Solved button
                 ValueListenableBuilder<bool>(
                   valueListenable: _isFinished,
                   builder: (context, isFinished, child) {
