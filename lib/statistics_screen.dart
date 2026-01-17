@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hat/game_start_screen.dart';
+import 'package:hat/all_words_screen.dart';
 import 'package:provider/provider.dart';
 import 'game_provider.dart';
 import 'defines.dart';
@@ -40,7 +40,7 @@ class StatisticsScreen extends StatelessWidget {
           child: Column(
             children: [
               const Text(
-                "🏆 Победитель",
+                "Победитель",
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
               Card(
@@ -58,7 +58,7 @@ class StatisticsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               const Text(
-                "🥈 Остальные команды",
+                "Остальные команды",
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
@@ -101,7 +101,7 @@ class StatisticsScreen extends StatelessWidget {
                   } else {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const GameStartScreen()),
+                      MaterialPageRoute(builder: (context) => const WordsScreen()),
                     );
                   }
                 },
