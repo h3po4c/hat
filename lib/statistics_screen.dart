@@ -51,7 +51,7 @@ class StatisticsScreen extends StatelessWidget {
                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                   trailing: Text(
-                    "${teams.first.score} очков",
+                    "очков: ${teams.first.score}",
                     style: const TextStyle(fontSize: 20),
                   ),
                 ),
@@ -70,7 +70,7 @@ class StatisticsScreen extends StatelessWidget {
                     return Card(
                       child: ListTile(
                         title: Text(team.teamName),
-                        trailing: Text("${team.score} очков"),
+                        trailing: Text("очков: ${team.score}"),
                       ),
                     );
                   },

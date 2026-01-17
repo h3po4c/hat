@@ -12,12 +12,25 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  final TextEditingController _controllerNumPlayers = TextEditingController(text: '8');
-  final TextEditingController _controllerNumWords = TextEditingController(text: '5');
-  final TextEditingController _controllerNumTeams = TextEditingController(text: '4');
-  final TextEditingController _controllerTimer1 = TextEditingController(text: '30');
-  final TextEditingController _controllerTimer2 = TextEditingController(text: '20');
-  final TextEditingController _controllerTimer3 = TextEditingController(text: '10');
+  final TextEditingController _controllerNumPlayers = TextEditingController(
+    text: '8',
+  );
+  final TextEditingController _controllerNumWords = TextEditingController(
+    text: '5',
+  );
+  final TextEditingController _controllerNumTeams = TextEditingController(
+    text: '4',
+  );
+  final TextEditingController _controllerTimer1 = TextEditingController(
+    text: '30',
+  );
+  final TextEditingController _controllerTimer2 = TextEditingController(
+    text: '20',
+  );
+  final TextEditingController _controllerTimer3 = TextEditingController(
+    text: '10',
+  );
+  SkipSetting _skipConfig = SkipSetting.oneSkip;
 
   @override
   void dispose() {
@@ -51,7 +64,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+
           children: [
             const Text(
               'Основные настройки',
@@ -98,6 +112,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: _inputDecoration('Время 3-го раунда', Icons.timer),
               keyboardType: TextInputType.number,
             ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<SkipSetting>(
+              initialValue: _skipConfig,
+              decoration: _inputDecoration(
+                'Настройка пропуска слов',
+                Icons.next_plan,
+              ),
+              isExpanded: true,
+              onChanged: (newValue) {
+                if (newValue != null) {
+                  setState(() {
+                    _skipConfig = newValue;
+                  });
+                }
+              },
+              items: [
+                DropdownMenuItem(
+                  value: SkipSetting.disabled,
+                  child: Text('Нельзя пропускать'),
+                ),
+                DropdownMenuItem(
+                  value: SkipSetting.oneSkip,
+                  child: Text('Можно пропустить одно слово'),
+                ),
+                DropdownMenuItem(
+                  value: SkipSetting.unimitted,
+                  child: Text('Неограниченное количество'),
+                ),
+              ],
+            ),
             const SizedBox(height: 30),
             SizedBox(
               width: double.infinity,
@@ -132,11 +176,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     timer1round: int.parse(_controllerTimer1.text),
                     timer2round: int.parse(_controllerTimer2.text),
                     timer3round: int.parse(_controllerTimer3.text),
+                    skipConfig: _skipConfig,
                   );
-                  Provider.of<GameProvider>(context, listen: false).setSettings(settings);
+                  Provider.of<GameProvider>(
+                    context,
+                    listen: false,
+                  ).setSettings(settings);
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => const CreateTeamsScreen()),
+                    MaterialPageRoute(
+                      builder: (context) => const CreateTeamsScreen(),
+                    ),
                   );
                 },
                 child: const Text(

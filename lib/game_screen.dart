@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'game_provider.dart';
@@ -17,6 +19,8 @@ class _GameScreenState extends State<GameScreen>
   late final ValueNotifier<int> _timerNotifier;
   late final ValueNotifier<bool> _isRunning;
   late final ValueNotifier<bool> _isFinished;
+  late final SkipSetting _skipConfig;
+  late bool _showSkipButton;
   late int timerSeconds;
   List<String> currentWords = [];
   Map<String, bool> playedWords = {};
@@ -41,6 +45,7 @@ class _GameScreenState extends State<GameScreen>
     _timerNotifier = ValueNotifier(timerSeconds);
     _isRunning = ValueNotifier(true);
     _isFinished = ValueNotifier(false);
+    _skipConfig = settings.skipConfig;
     currentWords = settings.words.keys
         .where((word) => (settings.words[word] ?? 0) == settings.round)
         .toList();
@@ -49,6 +54,7 @@ class _GameScreenState extends State<GameScreen>
     currentIndex = 0;
     currentWord = currentWords.isNotEmpty ? currentWords[currentIndex] : '';
     playedWords[currentWord] = false;
+    _showSkipButton = settings.skipConfig == SkipSetting.disabled ? false : true;
 
     _fadeController = AnimationController(
       vsync: this,
@@ -87,6 +93,10 @@ class _GameScreenState extends State<GameScreen>
     if (guessed) {
       playedWords[currentWord] = true;
       currentScore++;
+    } else {
+     if (_skipConfig == SkipSetting.oneSkip) {
+        _showSkipButton = false;
+      }
     }
     if (currentIndex < currentWords.length - 1) {
       setState(() {
@@ -222,24 +232,25 @@ class _GameScreenState extends State<GameScreen>
                   },
                 ),
                 const SizedBox(height: 40),
-                ValueListenableBuilder<bool>(
-                  valueListenable: _isFinished,
-                  builder: (context, isFinished, child) {
-                    return TextButton(
-                      onPressed: isFinished ? null : () => nextWord(),
-                      child: Text(
-                        'Пропустить',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: isFinished
-                              ? Colors.grey.shade400
-                              : Colors.indigo.shade700,
-                          fontWeight: FontWeight.w600,
+                // Skip button
+                  ValueListenableBuilder<bool>(
+                    valueListenable: _isFinished,
+                    builder: (context, isFinished, child) {
+                      return TextButton(
+                        onPressed: _showSkipButton ? () => nextWord() : null,
+                        child: Text(
+                          'Пропустить',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: _showSkipButton
+                                ? Colors.indigo.shade700
+                                : Colors.grey.shade400,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    },
+                  )
               ],
             ),
           ),
