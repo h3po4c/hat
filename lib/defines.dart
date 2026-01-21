@@ -1,3 +1,9 @@
+enum SkipSetting {
+  disabled,
+  oneSkip,
+  unimitted,
+}
+
 class PlayerData {
   final int id;
   final String name;
@@ -66,6 +72,7 @@ class GameSettings {
   int round = 1;
   int currentLeadingTeam = 0;
   bool startFlag = true;
+  SkipSetting skipConfig;
 
   GameSettings({
     required this.numberOfPlayers,
@@ -73,6 +80,7 @@ class GameSettings {
     required this.numberOfWordsPerPlayer,
     required this.timer1round,
     required this.timer2round,
-    required this.timer3round
+    required this.timer3round,
+    required this.skipConfig,
   });
 }
