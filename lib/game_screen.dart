@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'game_provider.dart';
 import 'defines.dart';
 import 'count_score_screen.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -24,7 +26,7 @@ class _GameScreenState extends State<GameScreen>
   Map<String, bool> playedWords = {};
   late int currentScore;
   late String currentWord;
-
+  late final AudioPlayer _audioPlayer;
   late AnimationController _fadeController;
 
   @override
@@ -59,6 +61,7 @@ class _GameScreenState extends State<GameScreen>
       duration: const Duration(milliseconds: 500),
     );
     _fadeController.forward();
+    _audioPlayer = AudioPlayer();
 
     startTimer();
   }
@@ -72,10 +75,19 @@ class _GameScreenState extends State<GameScreen>
       await Future.delayed(const Duration(seconds: 1));
       if (!_isRunning.value) break;
       _timerNotifier.value--;
+
+      if (_timerNotifier.value <= 3 && _timerNotifier.value > 0) {
+        _playTickSound();
+      }
     }
 
     if (_timerNotifier.value == 0) {
       _isFinished.value = true;
+      _isFinished.value = true;
+      await _executeEndSequence();
+      // delay before switching to next screen
+      await Future.delayed(const Duration(milliseconds: 2000));
+
       if (mounted) {
         Navigator.pushReplacement(
           context,
@@ -85,6 +97,16 @@ class _GameScreenState extends State<GameScreen>
         );
       }
     }
+  }
+
+  Future<void> _executeEndSequence() async {
+    await _audioPlayer.play(AssetSource('sounds/round_end.mp3'));
+    await HapticFeedback.heavyImpact();
+  }
+
+  void _playTickSound() {
+    SystemSound.play(SystemSoundType.click);
+    HapticFeedback.vibrate();
   }
 
   void nextWord({bool guessed = false}) {
@@ -123,6 +145,7 @@ class _GameScreenState extends State<GameScreen>
     _isRunning.dispose();
     _isFinished.dispose();
     _fadeController.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
